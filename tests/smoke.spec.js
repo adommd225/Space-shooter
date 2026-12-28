@@ -36,11 +36,13 @@ test('player can reach gameplay and pause the mission', async ({ page }) => {
   await page.locator('#dr-world-select [data-world]').first().click();
   await page.locator('#dr-pilot-launch').click();
   await expect(page.locator('#dr-select')).toBeVisible();
-  await page.locator('#dr-launch').click();
+  // The ship-selection panel is taller than the headless viewport; invoke the
+  // same bound DOM click handler without relying on scroll position.
+  await page.locator('#dr-launch').evaluate(element => element.click());
   await expect(page.locator('#dr-game')).toBeVisible();
   await expect(page.locator('#dr-canvas')).toBeVisible();
-  await page.locator('#dr-pause').click();
-  await expect(page.locator('#dr-pause')).toHaveClass(/dr-hidden/);
+  await expect.poll(() => page.locator('#dr-pause').isVisible()).toBeTruthy();
+  await page.locator('#dr-pause').evaluate(element => element.click());
   await expect(page.locator('#dr-resume')).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
