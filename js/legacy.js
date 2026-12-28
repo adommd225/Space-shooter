@@ -196,7 +196,7 @@ function makeEnemy(x,y,group=null){
   const unlocked=[0,1,2,3,4,5,6,7,8,9];const weights=[1.0,1.0,.75,.65,.38,.28,.24,.55,.35,.30];let roll=Math.random()*weights.reduce((a,b)=>a+b,0),type=0;for(let i=0;i<weights.length;i++){roll-=weights[i];if(roll<=0){type=i;break;}}let baseStructure=null;if(arrakisStaticTypes.has(type)){// v83: mount stationary defenses only on structures already visible
   // or entering from just above the viewport. Never attach a turret to a
   // building several screens away in the scrolling world.
-  const candidates=arrakisStructures.filter(b=>!b.hasTurret&&b.y>-Math.max(90,b.h*.65)&&b.y<H*.82);if(candidates.length){baseStructure=candidates[Math.floor(Math.random()*candidates.length)];baseStructure.hasTurret=true;x=baseStructure.x;y=baseStructure.y;}else{x=50+Math.random()*Math.max(1,W-100);}}const p=profiles[type],scale=Math.min(1.25,1+(wave-1)*.018);
+  const candidates=arrakisStructures.filter(b=>!b.hasTurret&&b.y>-Math.max(90,b.h*.65)&&b.y<H*.82);if(candidates.length){baseStructure=candidates[Math.floor(Math.random()*candidates.length)];baseStructure.hasTurret=true;x=baseStructure.x;y=baseStructure.y-baseStructure.h*.28;}else{x=50+Math.random()*Math.max(1,W-100);}}const p=profiles[type],scale=Math.min(1.25,1+(wave-1)*.018);
   enemies.push({x,y,anchorX:x,anchorY:y,r:p.r,hp:p.hp,max:p.hp,type,tier:p.hp>=9?'strong':p.hp>=6?'medium':'weak',vy:(arrakisStaticTypes.has(type)?.72:p.sp)*Math.min(1.05,scale),vx:(Math.random()-.5)*(type===7||type===9?.42:.12),t:Math.random()*10,shot:Math.max(45,p.shot*.65),shotInterval:p.shot,shotSpeed:2.1+wave*.025,bulletR:5,group:null,arrakis:true,staticTurret:arrakisStaticTypes.has(type),baseStructure,aim:0});return;
  }
  const type=pickAlienType(),profile=alienProfiles[type],r=(15+(type%3)*3)*1.2,speedScale=Math.min(1.30,1+(wave-1)*.02);enemies.push({x,y,r,hp:profile.hp,max:profile.hp,type,tier:profile.tier,vy:profile.speed*speedScale,vx:group?group.vx:(Math.random()-.5)*.9,t:group?group.t:Math.random()*10,shot:profile.shotInterval?Math.max(45,Math.round(profile.shotInterval*.45)):0,shotInterval:profile.shotInterval,shotSpeed:profile.shotSpeed*Math.min(1.25,1+(wave-1)*.015),bulletR:profile.bulletR,group});
@@ -280,9 +280,10 @@ function update(dt){
  }
 
  for(const e of enemies){
+  if(gameWorld==='arrakis'&&e.staticTurret){if(e.baseStructure){e.x=e.baseStructure.x;e.y=e.baseStructure.y-e.baseStructure.h*.28;}else{e.x=e.anchorX??e.x;e.y=e.anchorY??e.y;}e.aim=Math.atan2(ship.x-e.x,Math.max(1,ship.y-e.y));}
   if(e.empStun>0){e.empStun--;}
   else{
-   if(gameWorld==='arrakis'&&e.staticTurret){if(e.baseStructure){e.x=e.baseStructure.x;e.y=e.baseStructure.y;}else{e.x=e.anchorX??e.x;e.y=e.anchorY??e.y;}e.aim=Math.atan2(ship.x-e.x,Math.max(1,ship.y-e.y));}else{e.x+=(e.vx+Math.sin((frame+e.t)*.035)*.35)*worldSlow*2.028;e.y+=e.vy*worldSlow*2.028;}
+   if(!(gameWorld==='arrakis'&&e.staticTurret)){e.x+=(e.vx+Math.sin((frame+e.t)*.035)*.35)*worldSlow*2.028;e.y+=e.vy*worldSlow*2.028;}
    // Start the six-second firing cycle only after the alien enters the visible playfield.
    if(e.fireFlash>0)e.fireFlash--;
    if(e.y>10&&e.y<H*.88&&e.shotInterval>0){
