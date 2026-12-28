@@ -5,6 +5,9 @@ on:
     paths:
       - tools/extract_legacy.py
       - .github/workflows/refactor-migrate.yml
+concurrency:
+  group: refactor-extraction
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
@@ -13,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: refactor/modularization
+          ref: ${{ github.ref }}
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
