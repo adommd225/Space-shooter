@@ -771,3 +771,98 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030714;col
     height: 136px !important;
   }
 }
+
+
+/* v94: real landscape game viewport on desktop; keep mobile portrait layout */
+@media (min-width: 900px) and (orientation: landscape) {
+  #dr-space .dr-shell {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    padding: 8px 18px !important;
+    gap: 8px !important;
+    overflow: hidden !important;
+  }
+  #dr-space .dr-head { flex: 0 0 30px !important; font-size: 17px !important; }
+  #dr-space #dr-game {
+    width: min(100%, 1500px) !important;
+    max-width: 1500px !important;
+    height: calc(100dvh - 54px) !important;
+    margin: 0 auto !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  #dr-space .dr-hud {
+    flex: 0 0 48px !important;
+    display: grid !important;
+    grid-template-columns: 1fr .7fr 1.2fr 1.2fr !important;
+    grid-template-rows: 1fr !important;
+    gap: 10px !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  #dr-space .dr-hud > span {
+    display: flex !important;
+    align-items: center !important;
+    padding: 8px 12px !important;
+    font-size: 14px !important;
+    overflow: hidden !important;
+  }
+  #dr-space .dr-gamewrap {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    flex: 1 1 auto !important;
+    align-self: stretch !important;
+    display: flex !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    overflow: hidden !important;
+    border: 1px solid #284b72 !important;
+    border-radius: 10px !important;
+    background: #030714 !important;
+  }
+  #dr-space .dr-gamewrap canvas {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    aspect-ratio: 16 / 10 !important;
+    object-fit: fill !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    image-rendering: auto !important;
+  }
+  #dr-space .dr-hint {
+    flex: 0 0 22px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+  /* Selection screens must not show the inactive battlefield or its HUD. */
+  #dr-space:has(#dr-world-select[style*="display: block"]) #dr-game,
+  #dr-space:has(#dr-pilot-select:not(.dr-hidden)) #dr-game,
+  #dr-space:has(#dr-select:not(.dr-hidden)) #dr-game {
+    display: none !important;
+  }
+  #dr-space:has(#dr-world-select[style*="display: block"]) .dr-head,
+  #dr-space:has(#dr-pilot-select:not(.dr-hidden)) .dr-head,
+  #dr-space:has(#dr-select:not(.dr-hidden)) .dr-head {
+    flex: 0 0 30px !important;
+  }
+  #dr-space #dr-shipcards.dr-ships {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    max-width: 1180px !important;
+    gap: 12px !important;
+  }
+  #dr-space #dr-shipcards .dr-ship {
+    display: grid !important;
+    grid-template-columns: 150px minmax(0, 1fr) !important;
+    min-height: 150px !important;
+    height: 150px !important;
+  }
+  #dr-space #dr-shipcards .dr-ship img { height: 132px !important; }
+}

@@ -42,7 +42,7 @@ document.getElementById('dr-launch').onclick=startGame;
 document.getElementById('dr-ship-back').onclick=showPilotSelect;
 document.getElementById('dr-pilot-launch').onclick=showShipSelect;
 
-const canvas=document.getElementById('dr-canvas'),ctx=canvas.getContext('2d'),W=480,H=900;
+const canvas=document.getElementById('dr-canvas'),ctx=canvas.getContext('2d');const desktopLayout=window.matchMedia('(min-width: 900px) and (orientation: landscape)').matches;const W=desktopLayout?960:480,H=desktopLayout?600:900;canvas.width=W;canvas.height=H;
 const stationMapImg=new Image();stationMapImg.src='assets/embedded-ea6da0aa91530e64e92d.png';
 const dockingHangarImg=new Image();dockingHangarImg.src='assets/embedded-de806cb65b5ab590620a.jpg';
 
