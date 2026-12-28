@@ -2,9 +2,13 @@ const { test, expect } = require('@playwright/test');
 
 test('game loads without runtime errors and all local assets resolve', async ({ page }) => {
   const pageErrors = [];
-  const failedRequests = [];
+  const failedLocalRequests = [];
   page.on('pageerror', error => pageErrors.push(error.message));
-  page.on('requestfailed', request => failedRequests.push(request.url() + ' :: ' + request.failure()?.errorText));
+  page.on('requestfailed', request => {
+    if (request.url().startsWith('http://127.0.0.1:4173/')) {
+      failedLocalRequests.push(request.url() + ' :: ' + request.failure()?.errorText);
+    }
+  });
   const response = await page.goto('/', { waitUntil: 'networkidle' });
   expect(response?.ok()).toBeTruthy();
   await expect(page.locator('#dr-world-select')).toBeVisible();
@@ -13,7 +17,7 @@ test('game loads without runtime errors and all local assets resolve', async ({ 
     images.filter(img => !img.complete || img.naturalWidth === 0).map(img => img.getAttribute('src'))
   );
   expect(brokenImages).toEqual([]);
-  expect(failedRequests).toEqual([]);
+  expect(failedLocalRequests).toEqual([]);
   expect(pageErrors).toEqual([]);
 });
 
@@ -22,4 +26,21 @@ test('world selection opens pilot selection', async ({ page }) => {
   await page.locator('#dr-world-select [data-world]').first().click();
   await expect(page.locator('#dr-world-select')).toBeHidden();
   await expect(page.locator('#dr-pilot-select')).toBeVisible();
+  await expect(page.locator('#dr-pilot-launch')).toBeVisible();
+});
+
+test('player can reach gameplay and pause the mission', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.locator('#dr-world-select [data-world]').first().click();
+  await page.locator('#dr-pilot-launch').click();
+  await expect(page.locator('#dr-select')).toBeVisible();
+  await page.locator('#dr-launch').click();
+  await expect(page.locator('#dr-game')).toBeVisible();
+  await expect(page.locator('#dr-canvas')).toBeVisible();
+  await page.locator('#dr-pause').click();
+  await expect(page.locator('#dr-pause')).toHaveClass(/dr-hidden/);
+  await expect(page.locator('#dr-resume')).toBeVisible();
+  expect(pageErrors).toEqual([]);
 });
