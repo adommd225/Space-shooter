@@ -5,6 +5,9 @@ on:
     paths:
       - tools/extract_legacy.py
       - .github/workflows/refactor-migrate.yml
+concurrency:
+  group: refactor-extraction
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
@@ -13,9 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: refactor/modularization
+          ref: ${{ github.ref }}
           fetch-depth: 0
-      - name: Synchronize latest branch head\n        run: |\n          git fetch origin refactor/modularization\n          git checkout -B refactor/modularization FETCH_HEAD\n      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - uses: actions/setup-node@v4
