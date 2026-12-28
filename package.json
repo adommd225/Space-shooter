@@ -1,0 +1,6 @@
+{
+  "name": "desert-runner-space-shooter",
+  "private": true,
+  "scripts": { "test:e2e": "playwright test" },
+  "devDependencies": { "@playwright/test": "^1.57.0" }
+}

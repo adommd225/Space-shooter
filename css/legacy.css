@@ -1,0 +1,561 @@
+
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030714;color:#eaf5ff;font-family:Arial,sans-serif}
+#dr-space #dr-hangar .dr-panel{background:rgba(7,18,39,.72);padding:10px;border:1px solid #31577e}#dr-space #dr-hangar p{font-size:12px;color:#b8d5ef;min-height:32px;margin:7px 0}#dr-space #dr-hangar button{width:100%;padding:9px 5px;font-size:12px}@media(max-width:650px){#dr-space #dr-hangar{inset:2%!important;padding:10px!important}#dr-space #dr-hangar .dr-title{font-size:22px}#dr-space #dr-hangar .dr-panel{padding:7px}#dr-space #dr-hangar p{font-size:10px;min-height:38px}}
+
+/* v48: edge-to-edge battlefield and single-line status strip */
+#dr-space .dr-shell{
+ width:100vw!important;max-width:none!important;margin:0!important;
+ padding:5px 0!important;gap:5px!important;
+}
+#dr-space #dr-game{width:100%!important;max-width:none!important;min-width:0!important}
+#dr-space .dr-hud{
+ display:flex!important;flex-flow:row nowrap!important;justify-content:space-between!important;
+ align-items:center!important;gap:5px!important;padding:2px 5px!important;
+ white-space:nowrap!important;font-size:clamp(9px,2.4vw,13px)!important;
+ overflow:hidden!important;
+}
+#dr-space .dr-hud span{
+ flex:0 1 auto!important;min-width:0!important;padding:4px 5px!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;
+}
+#dr-space #dr-lives{grid-column:auto!important;flex:1 1 auto!important}
+#dr-space .dr-gamewrap{
+ width:100%!important;max-width:none!important;align-self:stretch!important;
+ flex:1 1 auto!important;min-width:0!important;min-height:0!important;
+}
+#dr-space canvas{
+ width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ aspect-ratio:auto!important;object-fit:fill!important;border-radius:0!important;
+}
+#dr-space #dr-power{display:none!important}
+
+
+
+/* extracted style block */
+
+
+#dr-space{position:fixed;inset:0;z-index:99999;background:#030714;color:#eaf5ff;display:none;font-family:Arial,sans-serif}
+#dr-space *{box-sizing:border-box}
+#dr-space .dr-shell{width:min(100vw,1100px);height:100dvh;min-height:100%;margin:auto;display:flex;flex-direction:column;padding:8px;gap:8px}
+#dr-space .dr-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#9cecff;font-weight:900;letter-spacing:2px}
+#dr-space .dr-head small{color:#8fa8c8;letter-spacing:0;font-weight:600}
+#dr-space .dr-panel{border:1px solid #28527d;border-radius:12px;background:linear-gradient(145deg,#101d39,#070d1d);box-shadow:0 0 25px #0b5b8830;padding:14px}
+#dr-space .dr-title{text-align:center;font-size:clamp(22px,4vw,36px);font-weight:900;letter-spacing:2px;color:#e8f8ff;text-shadow:0 0 16px #2bbfff}
+#dr-space .dr-sub{text-align:center;color:#a8bedb;margin:8px 0 16px}
+#dr-space .dr-ships{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:760px;margin:auto}
+#dr-space .dr-ship{border:1px solid #31547c;border-radius:10px;background:#08152b;padding:10px 6px;cursor:pointer;color:#dcecff;min-width:0}
+#dr-space .dr-ship.sel{border:2px solid #55dfff;background:#123253;box-shadow:0 0 18px #25c9ff55}
+#dr-space .dr-ship{overflow:hidden;min-height:268px}#dr-space .dr-ship img{display:block;width:100%;height:234px;max-width:100%;object-fit:contain;object-position:center center;image-rendering:pixelated;overflow:hidden}
+#dr-space .dr-ship b{display:block;margin:4px 0}
+#dr-space .dr-ship small{color:#a6bdd8;font-size:11px}
+#dr-space button{border:1px solid #4acff5;background:linear-gradient(#164f75,#0c2946);color:#fff;border-radius:9px;padding:12px 22px;font-weight:900;cursor:pointer}
+#dr-space button.secondary{border-color:#52657f;background:#18253a}
+#dr-space .dr-actions{display:flex;justify-content:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+#dr-space .dr-gamewrap{position:relative;flex:1;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#dr-space canvas{display:block;width:100%;height:100%;max-width:none;max-height:100%;aspect-ratio:480/900;object-fit:contain;border:1px solid #284b72;border-radius:8px;background:#05091a;touch-action:none;image-rendering:pixelated}
+#dr-space .dr-hud{display:flex;justify-content:space-between;gap:8px;color:#b9d8f6;font-weight:800;font-size:13px}
+#dr-space .dr-hint{text-align:center;color:#8da5c4;font-size:12px}
+#dr-space .dr-hidden{display:none!important}
+@media(max-width:650px){#dr-space .dr-shell{padding:7px;gap:6px}#dr-space .dr-ship{min-height:112px}#dr-space .dr-ship img{height:72px}#dr-space .dr-ship small{font-size:9px}#dr-space .dr-panel{padding:8px}#dr-space .dr-hint{font-size:10px}}
+
+@media(max-width:650px){
+ html,body{height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none}
+ #dr-space{height:100%;height:100dvh;inset:0}
+ #dr-space .dr-shell{width:100vw;height:100%;height:100dvh;padding:env(safe-area-inset-top,2px) 3px env(safe-area-inset-bottom,2px);gap:3px}
+ #dr-space .dr-head{display:none}
+ #dr-space #dr-game{gap:3px!important}
+ #dr-space .dr-hud{font-size:11px;gap:3px;padding:2px 3px;white-space:nowrap}
+ #dr-space .dr-hint{display:none}
+ #dr-space .dr-gamewrap{flex:1;min-height:0;width:100%;height:100%}
+ #dr-space canvas{height:100%;width:auto;max-width:100%;max-height:100%;border-radius:3px}
+ #dr-space .dr-panel{padding:10px}
+ #dr-space .dr-title{font-size:clamp(22px,6vw,30px)}
+ #dr-space .dr-sub{margin:5px 0 9px;font-size:13px}
+ #dr-space .dr-ships{gap:7px}
+ #dr-space .dr-ship{min-height:195px;padding:6px 3px}
+ #dr-space .dr-ship img{height:150px}
+ #dr-space .dr-ship b{font-size:12px}
+ #dr-space .dr-ship small{font-size:9px}
+ #dr-space .dr-actions{margin-top:10px}
+ #dr-space button{padding:11px 18px}
+}
+
+/* v6: ship selection artwork doubled relative to v5 */
+#dr-space .dr-ship{min-height:502px}
+#dr-space .dr-ship img{height:468px}
+@media(max-width:650px){
+  #dr-space .dr-ship{min-height:350px}
+  #dr-space .dr-ship img{height:300px}
+}
+
+/* v7: compact vertical ship list; enlarge only the ship artwork */
+#dr-space #dr-shipcards.dr-ships{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:8px;
+  max-width:520px;
+  margin:0 auto;
+}
+#dr-space .dr-ship{
+  display:grid;
+  grid-template-columns:120px minmax(0,1fr);
+  grid-template-rows:1fr auto;
+  align-items:center;
+  column-gap:12px;
+  min-height:112px;
+  height:112px;
+  padding:6px 12px;
+  text-align:left;
+}
+#dr-space .dr-ship img{
+  grid-column:1;
+  grid-row:1 / span 2;
+  width:108px;
+  height:100px;
+  max-width:100%;
+  object-fit:contain;
+  justify-self:center;
+}
+#dr-space .dr-ship b{
+  grid-column:2;
+  grid-row:1;
+  align-self:end;
+  margin:0 0 4px;
+  font-size:15px;
+}
+#dr-space .dr-ship small{
+  grid-column:2;
+  grid-row:2;
+  align-self:start;
+  font-size:11px;
+}
+#dr-space .dr-actions{margin-top:10px}
+@media(max-width:650px){
+  #dr-space .dr-shell{padding:7px;gap:6px}
+  #dr-space .dr-ship{min-height:108px;height:108px;grid-template-columns:112px minmax(0,1fr);padding:5px 8px;column-gap:8px}
+  #dr-space .dr-ship img{width:104px;height:98px}
+  #dr-space .dr-ship b{font-size:14px}
+  #dr-space .dr-ship small{font-size:10px}
+  #dr-space .dr-ships{gap:7px}
+}
+
+/* v8: high-resolution ship selection sprites */
+#dr-space #dr-shipcards .dr-ship img{
+  image-rendering:auto !important;
+  image-rendering:high-quality;
+  filter:drop-shadow(0 2px 5px rgba(0,190,255,.28));
+}
+
+/* v9: selection concept 2 — ship left, detailed stats right */
+#dr-space #dr-shipcards .dr-ship{
+  display:grid;grid-template-columns:44% minmax(0,1fr);grid-template-rows:1fr;
+  align-items:center;gap:12px;min-height:164px;height:auto;padding:12px 14px;text-align:left;
+}
+#dr-space #dr-shipcards .dr-ship img{
+  grid-column:1;grid-row:1;width:100%;height:138px;object-fit:contain;justify-self:center;
+}
+#dr-space #dr-shipcards .dr-ship .dr-shipinfo{grid-column:2;grid-row:1;min-width:0}
+#dr-space #dr-shipcards .dr-ship b{display:block;font-size:18px;margin:0 0 5px}
+#dr-space #dr-shipcards .dr-ship small{display:block;font-size:12px;margin-bottom:12px}
+#dr-space .dr-stats{display:grid;grid-template-columns:minmax(0,1fr) 42%;gap:7px 8px;align-items:center;font-size:11px;color:#c7e5ff}
+#dr-space .dr-stats i{height:9px;border-radius:8px;background:#163653;border:1px solid #28618b;overflow:hidden}
+#dr-space .dr-stats em{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#16bde9,#42f0ff);box-shadow:0 0 8px #20dfff}
+@media(max-width:650px){
+ #dr-space #dr-shipcards .dr-ship{grid-template-columns:39% minmax(0,1fr);min-height:142px;padding:8px 9px;gap:8px}
+ #dr-space #dr-shipcards .dr-ship img{height:118px}
+ #dr-space #dr-shipcards .dr-ship b{font-size:15px}
+ #dr-space #dr-shipcards .dr-ship small{font-size:10px;margin-bottom:8px}
+ #dr-space .dr-stats{font-size:9px;gap:5px 5px;grid-template-columns:minmax(0,1fr) 38%}
+ #dr-space .dr-stats i{height:7px}
+}
+
+/* v10: green full-screen beam visual */
+#dr-space .dr-stats em{transition:width .2s ease}
+/* v26: selection-screen ship artwork matches in-game relative scale (P2 is 2x P1/P3) */
+#dr-space #dr-shipcards .dr-ship:nth-child(1) img,
+#dr-space #dr-shipcards .dr-ship:nth-child(3) img,
+#dr-space #dr-shipcards .dr-ship:nth-child(4) img{transform:scale(.5);transform-origin:center center;}
+#dr-space #dr-shipcards .dr-ship:nth-child(2) img{transform:scale(1);}
+
+
+/* extracted style block */
+
+
+/* v41: reliable scrollable ship selection on short mobile viewports */
+@media (max-width: 650px) {
+  #dr-space .dr-shell { height: 100dvh; min-height: 0; overflow: hidden; }
+  #dr-space #dr-select {
+    display: flex; flex: 1 1 auto; flex-direction: column;
+    min-height: 0; max-height: none; overflow-y: auto; overflow-x: hidden;
+    overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: 10px 8px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  #dr-space #dr-select .dr-title { flex: 0 0 auto; }
+  #dr-space #dr-select .dr-sub { flex: 0 0 auto; margin: 5px 0 9px; }
+  #dr-space #dr-shipcards.dr-ships {
+    display: grid; flex: 0 0 auto; grid-template-columns: minmax(0, 1fr);
+    width: 100%; max-width: 100%; gap: 8px; margin: 0 auto;
+  }
+  #dr-space #dr-shipcards .dr-ship {
+    display: grid; grid-template-columns: 88px minmax(0, 1fr);
+    grid-template-rows: minmax(0, auto); align-items: center; gap: 8px;
+    width: 100%; height: auto; min-height: 104px; padding: 7px 9px;
+  }
+  #dr-space #dr-shipcards .dr-ship img {
+    grid-column: 1; grid-row: 1; width: 84px; height: 88px;
+    max-width: 100%; object-fit: contain; justify-self: center;
+  }
+  #dr-space #dr-shipcards .dr-ship .dr-shipinfo { grid-column: 2; grid-row: 1; min-width: 0; }
+  #dr-space #dr-shipcards .dr-ship b { font-size: 14px; line-height: 1.15; margin: 0 0 4px; }
+  #dr-space #dr-shipcards .dr-ship small { font-size: 10px; line-height: 1.2; margin: 0 0 6px; }
+  #dr-space #dr-shipcards .dr-stats { font-size: 9px; line-height: 1.1; gap: 4px 5px; grid-template-columns: minmax(0, 1fr) 34%; }
+  #dr-space #dr-shipcards .dr-stats i { height: 6px; }
+  #dr-space #dr-select .dr-actions {
+    position: sticky; bottom: 0; z-index: 3; flex: 0 0 auto;
+    margin: 10px -2px 0; padding: 8px 2px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(180deg, rgba(7,13,29,0), #070d1d 24%);
+  }
+  #dr-space #dr-select .dr-actions button { padding: 11px 20px; font-size: 14px; }
+}
+@media (max-height: 700px) and (max-width: 650px) {
+  #dr-space #dr-shipcards .dr-ship { min-height: 88px; padding: 5px 8px; }
+  #dr-space #dr-shipcards .dr-ship img { height: 74px; }
+  #dr-space #dr-select .dr-sub { margin: 3px 0 6px; }
+}
+/* v42: allow .dr-hidden to hide the selection screen after launch */
+#dr-space #dr-select.dr-hidden { display: none !important; }
+
+
+/* extracted style block */
+
+
+#dr-space #dr-hangar > div[style*="grid-template-columns"] { align-items:stretch; }
+#dr-space #dr-hangar > div[style*="grid-template-columns"] > .dr-panel {
+  display:flex; flex-direction:column; min-width:0; min-height:156px;
+}
+#dr-space #dr-hangar > div[style*="grid-template-columns"] > .dr-panel p {
+  flex:1 1 auto; min-height:42px; margin:8px 0 12px; line-height:1.35;
+}
+#dr-space #dr-hangar > div[style*="grid-template-columns"] > .dr-panel button {
+  flex:0 0 auto; margin-top:auto; min-height:42px;
+}
+@media(max-width:650px){
+ #dr-space #dr-hangar > div[style*="grid-template-columns"] { gap:8px!important; }
+ #dr-space #dr-hangar > div[style*="grid-template-columns"] > .dr-panel { min-height:150px; padding:9px; }
+ #dr-space #dr-hangar > div[style*="grid-template-columns"] > .dr-panel p { min-height:48px; }
+}
+
+/* v46: readable compact combat HUD */
+#dr-space .dr-hud{
+ display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;
+ gap:4px 7px;align-items:stretch;white-space:normal;
+ color:#d9ecff;font-size:12px;line-height:1.25;font-weight:800;
+}
+#dr-space .dr-hud span{
+ display:block;min-width:0;padding:5px 7px;border:1px solid #244767;
+ border-radius:6px;background:linear-gradient(135deg,#0b1930,#101d36);
+ overflow-wrap:anywhere;
+}
+#dr-space #dr-score,#dr-space #dr-wave{color:#aeeaff}
+#dr-space #dr-lives{color:#9ff0cf;border-color:#24634f}
+#dr-space #dr-power{color:#e0c3ff;border-color:#574078}
+#dr-space .dr-hud span:nth-child(3){font-variant-numeric:tabular-nums}
+@media(min-width:651px){
+ #dr-space .dr-hud{grid-template-columns:1fr 1fr 1.5fr 1fr}
+}
+
+
+/* v47: full-width battlefield and compact HUD without bonus text */
+#dr-space #dr-power{display:none!important}
+#dr-space .dr-hud{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
+#dr-space #dr-lives{grid-column:1/-1}
+#dr-space .dr-gamewrap{width:100%;align-self:stretch}
+#dr-space canvas{box-sizing:border-box}
+
+
+
+/* extracted style block */
+
+
+
+/* v49: independent hull and shield meters */
+#dr-space .dr-hud{display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-rows:auto auto!important;gap:4px!important;align-items:center!important}
+#dr-space #dr-score,#dr-space #dr-wave{white-space:nowrap!important}
+#dr-space .dr-meter{display:flex!important;flex-direction:column!important;gap:3px!important;min-width:0!important;padding:4px 6px!important;border-radius:6px!important;background:#101b2d!important;font-size:clamp(9px,2.4vw,12px)!important}
+#dr-space .dr-meter b{display:block!important;white-space:nowrap!important;font-weight:900!important}
+#dr-space .dr-meter i{display:block!important;height:7px!important;width:100%!important;border-radius:6px!important;overflow:hidden!important;background:#293344!important}
+#dr-space .dr-meter i em{display:block!important;height:100%!important;border-radius:6px!important;transition:width .12s linear!important}
+#dr-space #dr-hp{color:#ff8585!important;border:1px solid #783b46!important}
+#dr-space #dr-hp i em{background:linear-gradient(90deg,#a71932,#ff4b5e)!important}
+#dr-space #dr-shield{color:#e1e6ee!important;border:1px solid #737d8c!important}
+#dr-space #dr-shield i em{background:linear-gradient(90deg,#8c98a8,#e4e9f0)!important}
+@media(min-width:651px){#dr-space .dr-hud{grid-template-columns:1fr 1fr!important}}
+
+
+
+/* extracted style block */
+
+
+
+/* v50: single-line combat status and larger ship portraits */
+#dr-space .dr-hud{
+ display:grid!important;
+ grid-template-columns:minmax(0,1.15fr) minmax(0,.62fr) minmax(0,1fr) minmax(0,1fr)!important;
+ grid-template-rows:1fr!important;
+ align-items:center!important;gap:4px!important;padding:2px 4px!important;
+ white-space:nowrap!important;overflow:hidden!important;
+}
+#dr-space .dr-hud>span{
+ min-width:0!important;max-width:100%!important;padding:4px 5px!important;
+ overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important;
+ font-size:clamp(8px,2.25vw,12px)!important;line-height:1.15!important;
+}
+#dr-space #dr-score,#dr-space #dr-wave{display:block!important}
+#dr-space #dr-hp,#dr-space #dr-shield{
+ display:flex!important;flex-direction:column!important;justify-content:center!important;
+ gap:3px!important;min-width:0!important;
+}
+#dr-space .dr-meter b{font-size:clamp(8px,2.15vw,11px)!important;white-space:nowrap!important}
+#dr-space .dr-meter i{height:5px!important}
+#dr-space #dr-power,#dr-space #dr-lives{display:none!important}
+@media(max-width:650px){
+ #dr-space #dr-shipcards .dr-ship{
+  grid-template-columns:43% minmax(0,1fr)!important;
+  min-height:166px!important;padding:7px 8px!important;gap:7px!important;
+ }
+ #dr-space #dr-shipcards .dr-ship img{
+  height:148px!important;width:100%!important;max-width:100%!important;
+  transform:scale(1.28);transform-origin:center center;
+ }
+ #dr-space #dr-shipcards .dr-ship .dr-shipinfo{min-width:0!important}
+ #dr-space #dr-shipcards .dr-ship b{font-size:15px!important}
+ #dr-space #dr-shipcards .dr-ship small{font-size:10px!important}
+}
+
+
+
+/* extracted style block */
+
+
+
+/* v51: visibly larger ship artwork inside the existing selection cards */
+@media(max-width:650px){
+ #dr-space #dr-shipcards .dr-ship:nth-child(1) img,
+ #dr-space #dr-shipcards .dr-ship:nth-child(3) img,
+ #dr-space #dr-shipcards .dr-ship:nth-child(4) img{
+  transform:scale(1.65)!important;transform-origin:center center!important;
+ }
+ #dr-space #dr-shipcards .dr-ship:nth-child(2) img{
+  transform:scale(1.35)!important;transform-origin:center center!important;
+ }
+ #dr-space #dr-shipcards .dr-ship img{
+  height:148px!important;width:100%!important;object-fit:contain!important;
+ }
+}
+
+
+
+/* extracted style block */
+
+
+
+/* v52: consistent approved ship art and animation presentation */
+#dr-space #dr-shipcards .dr-ship img{width:100%!important;height:148px!important;object-fit:contain!important;transform:none!important;image-rendering:pixelated}
+#dr-space .dr-gamewrap canvas{image-rendering:pixelated}
+
+
+
+/* extracted style block */
+
+
+
+/* v54: repaired embedded ship artwork, common card footprint */
+#dr-space #dr-shipcards .dr-ship img{display:block!important;width:100%!important;height:150px!important;max-width:100%!important;object-fit:contain!important;opacity:1!important;transform:none!important;visibility:visible!important}
+
+
+
+/* extracted style block */
+
+
+
+/* v55: ship picker thumbnails constrained to their own column */
+#dr-space #dr-shipcards.dr-ships .dr-ship{
+  grid-template-columns:112px minmax(0,1fr)!important;
+  overflow:hidden!important;
+}
+#dr-space #dr-shipcards.dr-ships .dr-ship img{
+  grid-column:1!important;grid-row:1 / span 3!important;
+  display:block!important;width:88px!important;height:104px!important;
+  max-width:88px!important;max-height:104px!important;
+  object-fit:contain!important;justify-self:center!important;align-self:center!important;
+  position:static!important;transform:none!important;
+}
+@media(max-width:650px){
+ #dr-space #dr-shipcards.dr-ships .dr-ship{grid-template-columns:104px minmax(0,1fr)!important}
+ #dr-space #dr-shipcards.dr-ships .dr-ship img{width:82px!important;height:96px!important;max-width:82px!important;max-height:96px!important}
+}
+
+
+
+/* extracted style block */
+
+
+
+/* v56: compact aligned ship picker cards */
+#dr-space #dr-shipcards.dr-ships{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ gap:9px!important;max-width:760px!important;margin:0 auto!important;
+}
+#dr-space #dr-shipcards.dr-ships .dr-ship{
+ display:grid!important;grid-template-columns:150px minmax(0,1fr)!important;
+ grid-template-rows:auto!important;align-items:center!important;
+ column-gap:12px!important;min-height:174px!important;height:auto!important;
+ padding:12px!important;overflow:hidden!important;text-align:left!important;
+}
+#dr-space #dr-shipcards.dr-ships .dr-ship>img{
+ grid-column:1!important;grid-row:1!important;align-self:center!important;justify-self:center!important;
+ display:block!important;width:138px!important;height:138px!important;
+ max-width:138px!important;max-height:138px!important;object-fit:contain!important;
+ position:static!important;transform:none!important;
+}
+#dr-space #dr-shipcards.dr-ships .dr-ship>.dr-shipinfo{
+ grid-column:2!important;grid-row:1!important;min-width:0!important;
+ display:flex!important;flex-direction:column!important;justify-content:center!important;
+}
+#dr-space #dr-shipcards.dr-ships .dr-ship b{display:block!important;margin:0 0 5px!important;font-size:16px!important}
+#dr-space #dr-shipcards.dr-ships .dr-ship small{font-size:11px!important;line-height:1.25!important}
+#dr-space #dr-shipcards.dr-ships .dr-ship .dr-stats{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(70px,42%)!important;
+ gap:4px 8px!important;margin-top:8px!important;align-items:center!important;
+}
+#dr-space #dr-shipcards.dr-ships .dr-ship .dr-stats span{font-size:11px!important;line-height:1.15!important}
+#dr-space #dr-shipcards.dr-ships .dr-ship .dr-hp-label{margin-top:3px!important}
+@media(max-width:650px){
+ #dr-space #dr-shipcards.dr-ships .dr-ship{grid-template-columns:112px minmax(0,1fr)!important;min-height:164px!important;padding:9px!important;column-gap:8px!important}
+ #dr-space #dr-shipcards.dr-ships .dr-ship>img{width:104px!important;height:118px!important;max-width:104px!important;max-height:118px!important}
+ #dr-space #dr-shipcards.dr-ships .dr-ship b{font-size:14px!important}
+ #dr-space #dr-shipcards.dr-ships .dr-ship small,#dr-space #dr-shipcards.dr-ships .dr-ship .dr-stats span{font-size:10px!important}
+}
+
+
+
+/* extracted style block */
+
+
+/* v61 pilot selection */
+#dr-space .dr-pilots{display:grid;grid-template-columns:1fr;gap:10px;max-width:760px;margin:0 auto}
+#dr-space .dr-pilot{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:12px;padding:12px;border:1px solid #31577a;border-radius:14px;background:#08172d;color:#d9efff;text-align:left;min-height:124px}
+#dr-space .dr-pilot.sel{border:3px solid #55dcff;background:#123453;box-shadow:0 0 16px #27cfff44}
+#dr-space .dr-pilot-avatar{width:68px;height:68px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:42px;background:linear-gradient(145deg,#193c60,#081326);border:1px solid #3c7198}
+#dr-space .dr-pilot b{display:block;font-size:16px;margin-bottom:3px}
+#dr-space .dr-pilot small{display:block;color:#a9c5df;font-size:11px;line-height:1.35}
+#dr-space .dr-pilot .pilot-perks{margin-top:5px;color:#c9e8ff;font-size:11px;line-height:1.4}
+#dr-space #dr-pilot-select .dr-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+#dr-space #dr-pilot-select .dr-actions button{min-width:145px}
+@media(max-width:650px){#dr-space .dr-pilot{grid-template-columns:60px minmax(0,1fr);min-height:112px;padding:9px;gap:9px}#dr-space .dr-pilot-avatar{width:54px;height:54px;font-size:34px}#dr-space .dr-pilot b{font-size:14px}#dr-space .dr-pilot small,#dr-space .dr-pilot .pilot-perks{font-size:10px}}
+
+
+/* extracted style block */
+
+
+/* Explicitly override panel layout rules when a selection screen is hidden. */
+#dr-space #dr-select.dr-hidden,
+#dr-space #dr-pilot-select.dr-hidden { display:none !important; }
+#dr-space #dr-select:not(.dr-hidden),
+#dr-space #dr-pilot-select:not(.dr-hidden) { display:block; }
+
+
+/* extracted style block */
+
+#dr-space #dr-select[hidden],#dr-space #dr-pilot-select[hidden]{display:none!important}
+
+/* extracted style block */
+
+
+/* 50% larger portraits, matching frames and rebalanced text column. */
+#dr-space .dr-pilot{
+ display:grid;
+ grid-template-columns:132px minmax(0,1fr);
+ align-items:center;
+ gap:16px;
+ min-height:164px;
+ padding:18px;
+ box-sizing:border-box;
+}
+#dr-space .dr-pilot-avatar{
+ width:123px;
+ height:123px;
+ overflow:hidden;
+ padding:0;
+ flex:none;
+ box-sizing:border-box;
+ border:2px solid currentColor;
+ border-radius:16px;
+ background:#071326;
+ box-shadow:0 0 14px rgba(55,205,255,.16);
+}
+#dr-space .dr-pilot-avatar img{
+ display:block;
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ object-position:center;
+}
+#dr-space .dr-pilot>span:last-child{min-width:0;overflow-wrap:anywhere}
+#dr-space .dr-pilot>span:last-child b{display:block;line-height:1.2;margin-bottom:5px}
+#dr-space .dr-pilot>span:last-child small{display:block;line-height:1.3;margin-bottom:6px}
+#dr-space .dr-pilot .pilot-perks{display:block;line-height:1.4}
+@media(max-width:650px){
+ #dr-space .dr-pilot{
+  grid-template-columns:96px minmax(0,1fr);
+  gap:12px;
+  min-height:148px;
+  padding:13px;
+ }
+ #dr-space .dr-pilot-avatar{
+  width:92px;
+  height:92px;
+  border-radius:13px;
+ }
+ #dr-space .dr-pilot>span:last-child b{font-size:clamp(14px,4vw,18px)}
+ #dr-space .dr-pilot>span:last-child small,
+ #dr-space .dr-pilot .pilot-perks{font-size:clamp(11px,3.1vw,14px)}
+}
+
+
+/* extracted style block */
+
+
+#dr-space #dr-audio-toggle{display:inline-flex;position:relative;z-index:25;margin:0 auto 12px;padding:8px 14px;border:1px solid #4386a8;border-radius:8px;background:rgba(7,20,42,.86);color:#c8efff;font:700 12px system-ui;letter-spacing:.2px;cursor:pointer}
+
+
+/* extracted style block */
+
+
+#dr-space .dr-world-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px auto;max-width:680px}
+#dr-space .dr-world-card{display:flex;flex-direction:column;gap:10px;align-items:stretch;padding:12px;border:2px solid #41688e;border-radius:12px;background:linear-gradient(150deg,#10213b,#091323);color:#eaf5ff;min-width:0;cursor:pointer;text-align:center}
+#dr-space .dr-world-card:active,#dr-space .dr-world-card:focus{border-color:#ffad43;outline:2px solid #ffad43}
+#dr-space .dr-world-art{display:block;position:relative;overflow:hidden;min-height:170px;height:clamp(150px,22vw,230px);border-radius:8px;background:#101a28;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+#dr-space .dr-world-art img{display:block;width:100%;height:100%;min-height:inherit;object-fit:cover;object-position:center;filter:saturate(1.08) contrast(1.04)}
+#dr-space .dr-space-art:after,#dr-space .dr-arrakis-art:after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 -28px 34px rgba(0,0,0,.18)}
+#dr-space .dr-world-card b{font-size:clamp(12px,2.5vw,17px);color:#ffcb78}
+#dr-space .dr-world-card small{font-size:12px;line-height:1.35;color:#c1d6e8}
+@media(max-width:560px){#dr-space .dr-world-grid{grid-template-columns:1fr;gap:9px;margin:10px auto}#dr-space .dr-world-card{display:grid;grid-template-columns:132px 1fr;grid-template-rows:auto auto;text-align:left;align-items:center;padding:8px;gap:4px 10px}#dr-space .dr-world-art{grid-row:1/3;height:104px;min-height:104px}#dr-space .dr-world-art img{height:104px;min-height:104px}}
+
+
+/* extracted style block */
+
+
+/* Keep the pilot selection screen fully reachable on short/mobile displays. */
+@supports selector(#dr-space .dr-shell:has(#dr-pilot-select:not(.dr-hidden))) {
+ #dr-space .dr-shell:has(#dr-pilot-select:not(.dr-hidden)){
+  height:100dvh!important;min-height:100dvh!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;
+  align-items:stretch;
+ }
+ #dr-space .dr-shell:has(#dr-pilot-select:not(.dr-hidden)) #dr-pilot-select{
+  flex:0 0 auto!important;min-height:max-content;
+  padding-bottom:max(12px,env(safe-area-inset-bottom));
+ }
+}
