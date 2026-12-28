@@ -25,3 +25,5 @@ html.write_text(source, encoding="utf-8")
 print("Extracted 18 style blocks and 3 script blocks.")
 
 # Trigger workflow after registering it on the default branch.
+
+# Trigger corrected extraction workflow.
