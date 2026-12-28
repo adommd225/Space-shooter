@@ -283,7 +283,7 @@ function update(dt){
   if(gameWorld==='arrakis'&&e.staticTurret){if(e.baseStructure){e.x=e.baseStructure.x;e.y=e.baseStructure.y-e.baseStructure.h*.28;}else{e.x=e.anchorX??e.x;e.y=e.anchorY??e.y;}e.aim=Math.atan2(ship.x-e.x,Math.max(1,ship.y-e.y));}
   if(e.empStun>0){e.empStun--;}
   else{
-   if(!(gameWorld==='arrakis'&&e.staticTurret)){e.x+=(e.vx+Math.sin((frame+e.t)*.035)*.35)*worldSlow*2.028;e.y+=e.vy*worldSlow*2.028;}
+   if(!(gameWorld==='arrakis'&&e.staticTurret)){e.x+=(e.vx+Math.sin((frame+e.t)*.035)*.35)*worldSlow*2.028;e.y+=e.vy*worldSlow*2.028;if(gameWorld==='arrakis'&&e.type<7){const halfW=e.r*1.42,halfH=e.r*1.48;for(const b of arrakisStructures){const left=b.x-b.w/2-halfW,right=b.x+b.w/2+halfW,top=b.y-b.h/2-halfH,bottom=b.y+b.h/2+halfH;if(e.x>left&&e.x<right&&e.y>top&&e.y<bottom){const pushes=[{d:e.x-left,axis:'x',v:left},{d:right-e.x,axis:'x',v:right},{d:e.y-top,axis:'y',v:top},{d:bottom-e.y,axis:'y',v:bottom}];pushes.sort((a,b)=>a.d-b.d);const p=pushes[0];if(p.axis==='x'){e.x=p.v;if(e.x===left)e.vx=-Math.abs(e.vx);else e.vx=Math.abs(e.vx);}else{e.y=p.v;if(e.y===top)e.vy=-Math.abs(e.vy);else e.vy=Math.abs(e.vy);}}}}}
    // Start the six-second firing cycle only after the alien enters the visible playfield.
    if(e.fireFlash>0)e.fireFlash--;
    if(e.y>10&&e.y<H*.88&&e.shotInterval>0){
