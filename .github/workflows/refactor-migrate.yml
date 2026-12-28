@@ -3,7 +3,7 @@ on:
   push:
     branches: [refactor/modularization]
     paths:
-      - tools/extract_legacy.py
+      - tools/**
       - .github/workflows/refactor-migrate.yml
 concurrency:
   group: refactor-extraction
@@ -24,8 +24,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Extract CSS and JavaScript without editing their contents
-        run: python tools/extract_legacy.py
+      - name: Extract legacy CSS and JavaScript when needed
+        run: |
+          if [ ! -s css/legacy.css ] || [ ! -s js/legacy.js ]; then
+            python tools/extract_legacy.py
+          else
+            echo "Legacy CSS/JS already extracted; continuing idempotently."
+          fi
+      - name: Extract embedded images into assets
+        run: python tools/extract_assets.py
       - name: Validate JavaScript syntax
         run: node --check js/legacy.js
       - name: Validate output
@@ -34,12 +41,16 @@ jobs:
           test -s js/legacy.js
           grep -q 'css/legacy.css' index.html
           grep -q 'js/legacy.js' index.html
+          if grep -Eq 'data:image/(png|jpeg|webp|gif);base64,' js/legacy.js; then
+            echo "Embedded image data remains in legacy.js"
+            exit 1
+          fi
       - name: Commit extracted files
         run: |
           if [ -n "$(git status --porcelain)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add index.html css/legacy.css js/legacy.js
-            git commit -m "Refactor: extract legacy CSS and JavaScript"
+            git add index.html css js assets tools
+            git commit -m "Refactor: extract embedded image assets"
             git push origin HEAD:refactor/modularization
           fi
