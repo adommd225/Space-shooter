@@ -63,6 +63,29 @@ const arrakisProjectileImgs=arrakisProjectileSources.map(src=>{const im=new Imag
 const enemyImgs=["assets/embedded-37ae9c0880def0318b6b.png","assets/embedded-1df0371db8a23d60e2c7.png","assets/embedded-d66ba000e36db1924f85.png","assets/embedded-b38a89651cfd971a065a.png","assets/embedded-d079385479fd994643dc.png","assets/embedded-8ef5617240b5aa0e9326.png","assets/embedded-6fd4b85abf365b2d9c31.png","assets/embedded-a9cc606d06c865396695.png","assets/embedded-ab135a9b81cbcbd5682d.png","assets/embedded-e087983fdd41bde756f1.png",'assets/embedded-0ecafcfe1424c26f4187.png'].map(url=>{const im=new Image();im.src=url;return im;});
 ctx.imageSmoothingEnabled=false;
 const spaceBackground=new Image();spaceBackground.src='assets/embedded-70435891f1a1719d7e11.jpg';
+
+// v91: load the approved enemy pack from the repository ZIP without duplicating binary assets.
+const volcanicEnemyImages=[];
+const volcanicEnemyScales=[1,1.15,.9,1.7,2.1,.65,1.45,2.5,1.25,2.6];
+let volcanicPackReady=false,volcanicPackPromise=null,volcanicBg=new Image(),volcanicScrollY=0,volcanicWaveSpawned=0;
+volcanicBg.src=encodeURI('Molten Rift_ Volcanic Lava Landscape.png');
+function loadVolcanicPack(){
+ if(volcanicPackPromise)return volcanicPackPromise;
+ volcanicPackPromise=(async()=>{
+  if(!window.JSZip)throw new Error('JSZip unavailable');
+  const response=await fetch('assets/space_shooter_enemy_pack_v1.zip');
+  if(!response.ok)throw new Error('Enemy pack download failed: '+response.status);
+  const zip=await JSZip.loadAsync(await response.arrayBuffer());
+  const files=['01_tie_raider','02_scorpion_wing','03_desert_ornithopter','04_heavy_bomber','05_kiln_cruiser','06_eye_probe','07_gunship','08_moloch_destroyer','09_interceptor','10_military_transport'];
+  for(const name of files){
+   const blob=await zip.file('animations/'+name+'_idle.gif').async('blob');
+   const image=new Image();image.src=URL.createObjectURL(blob);volcanicEnemyImages.push(image);
+  }
+  volcanicPackReady=true;
+ })().catch(err=>{console.error('Volcanic enemy pack:',err);volcanicPackPromise=null;});
+ return volcanicPackPromise;
+}
+
 const spaceGradient=ctx.createLinearGradient(0,0,0,H);
 spaceGradient.addColorStop(0,'#07132c');spaceGradient.addColorStop(.55,'#090b20');spaceGradient.addColorStop(1,'#130b24');
 const keys={};let pointer=null,touchFire=false;let missiles=[];
@@ -79,7 +102,7 @@ document.getElementById('dr-resume').onclick=resume;
 document.getElementById('dr-restart').onclick=()=>startGame();
 document.getElementById('dr-buy-armor').onclick=()=>buyUpgrade('armor');document.getElementById('dr-buy-hearts').onclick=()=>buyUpgrade('hearts');document.getElementById('dr-buy-engine').onclick=()=>buyUpgrade('engine');document.getElementById('dr-buy-weapon').onclick=()=>buyUpgrade('weapon');document.getElementById('dr-buy-energy').onclick=()=>buyUpgrade('energy');document.getElementById('dr-buy-missiles').onclick=()=>buyUpgrade('missiles');document.getElementById('dr-buy-repair').onclick=()=>buyRepair();document.getElementById('dr-hangar-continue').onclick=leaveHangar;document.getElementById('dr-again').onclick=()=>startGame();
 document.getElementById('dr-menu').onclick=()=>{mode='select';document.getElementById('dr-over').classList.add('dr-hidden');document.getElementById('dr-game').classList.add('dr-hidden');document.getElementById('dr-hangar').classList.add('dr-hidden');document.getElementById('dr-select').hidden=true;document.getElementById('dr-select').classList.add('dr-hidden');document.getElementById('dr-pilot-select').hidden=false;document.getElementById('dr-pilot-select').classList.remove('dr-hidden');setAudioButtonVisible(true);};
-function reset(){arrakisBackgroundOffset=0;arrakisDustOffset=0;baseTransition=null;const st=shipStats[selected];score=0;wave=1;lives=0;scrap=0;upgrades={armor:0,hearts:0,engine:0,weapon:0,energy:0,missiles:0};boughtThisVisit={};frame=0;shots=[];enemyShots=[];enemies=[];meteors=[];powers=[];missiles=[];particles=[];boss=null;spawnTimer=0;kills=0;ship={x:W/2,y:H-90,vx:0,vy:0,r:selected===1?27:selected===0?17:20.4,speed:st.speed,rate:st.rate,damage:st.damage*(selectedPilot===1?1.10:1),durability:st.durability,maxHp:Math.round(st.maxHp*(selectedPilot===2?1.10:1)),hp:Math.round(st.maxHp*(selectedPilot===2?1.10:1)),shieldMax:st.shield*10,shieldHp:st.shield*10,cool:0,inv:100,rapid:0,triple:0,homing:0,homingTick:0,sideCannons:0,invincible:0,timeWarp:0,shotsFired:0,beam:null,empCooldown:selected===1?900:0,empPulse:null,phaseCooldown:selected===3?720:0,phaseTime:0,phaseReadyShot:false,missileCooldown:0,energyCooldown:0,tilt:0,hitFlash:0,fireFlash:0,takeoff:0,explosion:0,color:st.color,shot:st.shot,pilot:selectedPilot,aceBurst:1800,novaGuard:selectedPilot===2};stars=Array.from({length:95},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2+1,v:Math.random()*2+.5}));if(gameWorld==='arrakis')resetArrakisStructures();}
+function reset(){volcanicWaveSpawned=0;volcanicScrollY=0;if(gameWorld==='volcanic')loadVolcanicPack();arrakisBackgroundOffset=0;arrakisDustOffset=0;baseTransition=null;const st=shipStats[selected];score=0;wave=1;lives=0;scrap=0;upgrades={armor:0,hearts:0,engine:0,weapon:0,energy:0,missiles:0};boughtThisVisit={};frame=0;shots=[];enemyShots=[];enemies=[];meteors=[];powers=[];missiles=[];particles=[];boss=null;spawnTimer=0;kills=0;ship={x:W/2,y:H-90,vx:0,vy:0,r:selected===1?27:selected===0?17:20.4,speed:st.speed,rate:st.rate,damage:st.damage*(selectedPilot===1?1.10:1),durability:st.durability,maxHp:Math.round(st.maxHp*(selectedPilot===2?1.10:1)),hp:Math.round(st.maxHp*(selectedPilot===2?1.10:1)),shieldMax:st.shield*10,shieldHp:st.shield*10,cool:0,inv:100,rapid:0,triple:0,homing:0,homingTick:0,sideCannons:0,invincible:0,timeWarp:0,shotsFired:0,beam:null,empCooldown:selected===1?900:0,empPulse:null,phaseCooldown:selected===3?720:0,phaseTime:0,phaseReadyShot:false,missileCooldown:0,energyCooldown:0,tilt:0,hitFlash:0,fireFlash:0,takeoff:0,explosion:0,color:st.color,shot:st.shot,pilot:selectedPilot,aceBurst:1800,novaGuard:selectedPilot===2};stars=Array.from({length:95},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2+1,v:Math.random()*2+.5}));if(gameWorld==='arrakis')resetArrakisStructures();}
 const upgradeCosts={armor:[40,80,130],hearts:[100,100,100],engine:[35,70,110],weapon:[50,90,140],energy:[55,85,120],missiles:[70,110,160]};
 function enterHangar(){
   if(baseTransition)return;
@@ -199,6 +222,13 @@ function makeEnemy(x,y,group=null){
   const candidates=arrakisStructures.filter(b=>!b.hasTurret&&b.y>-Math.max(90,b.h*.65)&&b.y<H*.82);if(candidates.length){baseStructure=candidates[Math.floor(Math.random()*candidates.length)];baseStructure.hasTurret=true;x=baseStructure.x;y=baseStructure.y-baseStructure.h*.28;}else{x=50+Math.random()*Math.max(1,W-100);}}const p=profiles[type],scale=Math.min(1.25,1+(wave-1)*.018);
   enemies.push({x,y,anchorX:x,anchorY:y,r:p.r,hp:p.hp,max:p.hp,type,tier:p.hp>=9?'strong':p.hp>=6?'medium':'weak',vy:(arrakisStaticTypes.has(type)?.72:p.sp)*Math.min(1.05,scale),vx:(Math.random()-.5)*(type===7||type===9?.42:.12),t:Math.random()*10,shot:Math.max(45,p.shot*.65),shotInterval:p.shot,shotSpeed:2.1+wave*.025,bulletR:5,group:null,arrakis:true,staticTurret:arrakisStaticTypes.has(type),baseStructure,aim:0});return;
  }
+ if(gameWorld==='volcanic'){
+  const type=(volcanicWaveSpawned++)%10,scale=volcanicEnemyScales[type]||1;
+  const hp=Math.round((type===3||type===4||type===7||type===9?7:4)*Math.min(1.5,1+(wave-1)*.06));
+  const size=19*scale;
+  enemies.push({x,y,r:size,hp,max:hp,type,tier:hp>=7?'strong':'medium',vy:(.65+(type%4)*.10)*Math.min(1.3,1+(wave-1)*.02),vx:(Math.random()-.5)*.65,t:Math.random()*10,shot:70+type*5,shotInterval:150+type*12,shotSpeed:2.1+wave*.03,bulletR:5,group:null,volcanic:true,packType:type});
+  return;
+ }
  const type=pickAlienType(),profile=alienProfiles[type],r=(15+(type%3)*3)*1.2,speedScale=Math.min(1.30,1+(wave-1)*.02);enemies.push({x,y,r,hp:profile.hp,max:profile.hp,type,tier:profile.tier,vy:profile.speed*speedScale,vx:group?group.vx:(Math.random()-.5)*.9,t:group?group.t:Math.random()*10,shot:profile.shotInterval?Math.max(45,Math.round(profile.shotInterval*.45)):0,shotInterval:profile.shotInterval,shotSpeed:profile.shotSpeed*Math.min(1.25,1+(wave-1)*.015),bulletR:profile.bulletR,group});
 }
 function spawnEnemy(){makeEnemy(30+Math.random()*(W-60),-30);}
@@ -255,7 +285,7 @@ function update(dt){
  if(ship.empPulse){const pulse=ship.empPulse;pulse.age++;const radius=(Math.hypot(W,H)+80)*Math.min(1,pulse.age/48);for(const e of enemies){if(!pulse.hitEnemies.includes(e)&&Math.hypot(e.x-ship.x,e.y-ship.y)<=radius+e.r){pulse.hitEnemies.push(e);e.empStun=120;}}for(const b of enemyShots){if(!pulse.hitBullets.includes(b)&&Math.hypot(b.x-ship.x,b.y-ship.y)<=radius+8){pulse.hitBullets.push(b);b.dead=true;}}enemyShots=enemyShots.filter(b=>!b.dead);if(boss&&!pulse.bossHit&&Math.hypot(boss.x-ship.x,boss.y-ship.y)<=radius+boss.r){pulse.bossHit=true;boss.empSlow=60;}if(pulse.age>=48)ship.empPulse=null;}
  if(ship.beam){ship.beam.life--;for(const e of enemies){if(!ship.beam.hit.includes(e)&&Math.abs(e.x-ship.beam.x)<e.r+5){ship.beam.hit.push(e);hitEnemy(e,(ship.damage*.25)*1.5*(1+upgrades.weapon*.1));}}if(boss&&!ship.beam.hit.includes(boss)&&Math.abs(boss.x-ship.beam.x)<boss.r+5){ship.beam.hit.push(boss);boss.hp-=(ship.damage*.25)*1.5*(1+upgrades.weapon*.1);burst(ship.beam.x,boss.y,'#39ff75',8);if(boss.hp<=0){score+=2500;burst(boss.x,boss.y,'#ffb044',90);boss=null;const completed=wave;wave++;kills=0;if(selectedPilot===2)ship.novaGuard=true;bannerClear();updateHud();if(gameWorld==='space'&&completed%3===0)enterHangar();}}if(ship.beam.life<=0)ship.beam=null;}
  if(frame-spawnTimer>Math.max(25,gameWorld==='arrakis'?(76-wave*2)*(4/3):68-wave*3)){if(gameWorld==='space'&&wave>=3&&Math.random()<Math.min(.32,.08+wave*.012))spawnFormation();else spawnEnemy();if(gameWorld==='space'&&Math.random()<.38)spawnMeteor();spawnTimer=frame;}
- const worldSlow=ship.timeWarp>0?.25:1;
+ const worldSlow=ship.timeWarp>0?.25:1;if(gameWorld==='volcanic')volcanicScrollY+=dt*.32*worldSlow;
  if(gameWorld==='arrakis'){
   // One shared ground-plane scroll: terrain, dust, buildings and mounted
   // defenses all move by the exact same delta, so installations stay planted
@@ -555,11 +585,11 @@ function drawArrakisEnemy(e){
 
 function drawEnemy(e){
  if(gameWorld==='arrakis'){drawArrakisEnemy(e);return;}
- const im=enemyImgs[e.type%enemyImgs.length];
+ const im=e.volcanic?(volcanicEnemyImages[e.packType]||enemyImgs[e.type%enemyImgs.length]):enemyImgs[e.type%enemyImgs.length];
  ctx.save();ctx.translate(e.x,e.y);ctx.rotate(Math.sin(frame*.08+e.t)*.10);
  const flash=e.hitUntil&&frame<e.hitUntil;
  if(flash){ctx.globalAlpha=.48;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,e.r+7,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
- if(im.complete&&im.naturalWidth)ctx.drawImage(im,-e.r*1.35*1.25*1.2,-e.r*1.25*1.25*1.2,e.r*2.7*1.25*1.2,e.r*2.5*1.25*1.2);
+ if(im.complete&&im.naturalWidth){const factor=e.volcanic?1.65:1.25;ctx.drawImage(im,-e.r*1.35*factor,-e.r*1.25*factor,e.r*2.7*factor,e.r*2.5*factor);}
  else {ctx.fillStyle='#a76cff';ctx.beginPath();ctx.arc(0,0,e.r,0,Math.PI*2);ctx.fill();}
  // Compact HP bars for medium and strong aliens; original sprites remain unchanged.
  if(e.max>2){const bw=e.r*2.25,bh=4,by=-e.r*1.55;ctx.fillStyle='rgba(3,10,24,.88)';ctx.fillRect(-bw/2,by,bw,bh);ctx.fillStyle=e.tier==='strong'?'#ff557b':'#ffc45c';ctx.fillRect(-bw/2,by,bw*Math.max(0,e.hp/e.max),bh);ctx.strokeStyle='rgba(210,235,255,.55)';ctx.lineWidth=1;ctx.strokeRect(-bw/2,by,bw,bh);}
@@ -718,7 +748,13 @@ function drawArrakisBackground(){
 
 function draw(){
  if(baseTransition&&baseTransition.phase==='cinematic'){drawDockingScene();return;}
- if(gameWorld==='arrakis'){drawArrakisBackground();}else{ctx.fillStyle='#040817';ctx.fillRect(0,0,W,H);
+ if(gameWorld==='arrakis'){drawArrakisBackground();}else if(gameWorld==='volcanic'){
+  ctx.fillStyle='#160906';ctx.fillRect(0,0,W,H);
+  if(volcanicBg.complete&&volcanicBg.naturalWidth){
+   const tileW=W,tileH=volcanicBg.height*(W/volcanicBg.width),offset=volcanicScrollY%tileH;
+   for(let y=-offset;y<H;y+=tileH)ctx.drawImage(volcanicBg,0,y,tileW,tileH);
+  }else{ctx.fillStyle='#42130b';ctx.fillRect(0,0,W,H);}
+ }else{ctx.fillStyle='#040817';ctx.fillRect(0,0,W,H);
  if(spaceBackground.complete&&spaceBackground.naturalWidth){
   const scale=Math.max(W/spaceBackground.width,H/spaceBackground.height);
   const sw=W/scale,sh=H/scale,sx=(spaceBackground.width-sw)/2,sy=(spaceBackground.height-sh)/2;
