@@ -683,3 +683,91 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030714;col
     white-space: normal !important;
   }
 }
+
+
+/* v93: reliable selection-screen scrolling and always-visible START action */
+#dr-space .dr-shell:has(#dr-select:not(.dr-hidden)),
+#dr-space .dr-shell:has(#dr-pilot-select:not(.dr-hidden)) {
+  height: 100dvh !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-gutter: stable;
+  align-items: stretch !important;
+}
+#dr-space #dr-select:not(.dr-hidden),
+#dr-space #dr-pilot-select:not(.dr-hidden) {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-direction: column !important;
+  min-height: max-content !important;
+  max-height: none !important;
+  height: auto !important;
+  overflow: visible !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding-bottom: max(20px, env(safe-area-inset-bottom)) !important;
+}
+#dr-space #dr-select .dr-actions,
+#dr-space #dr-pilot-select .dr-actions {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 100 !important;
+  justify-content: center !important;
+  width: 100% !important;
+  margin-top: 12px !important;
+  padding: 12px 8px max(12px, env(safe-area-inset-bottom)) !important;
+  background: linear-gradient(180deg, rgba(7,13,29,.82), #070d1d 28%) !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+#dr-space #dr-select #dr-launch,
+#dr-space #dr-pilot-select #dr-pilot-launch {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative !important;
+  z-index: 101 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 190px !important;
+  min-height: 48px !important;
+  color: #fff !important;
+  background: linear-gradient(#17618a, #0b3558) !important;
+  border: 2px solid #65ddff !important;
+  box-shadow: 0 0 18px rgba(45,205,255,.28) !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+}
+#dr-space .dr-shell:has(#dr-select:not(.dr-hidden)) *,
+#dr-space .dr-shell:has(#dr-pilot-select:not(.dr-hidden)) * {
+  scroll-margin-block: 12px;
+}
+@media (min-width: 900px) and (orientation: landscape) {
+  #dr-space .dr-shell:has(#dr-select:not(.dr-hidden)),
+  #dr-space .dr-shell:has(#dr-pilot-select:not(.dr-hidden)) {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+  #dr-space #dr-select:not(.dr-hidden),
+  #dr-space #dr-pilot-select:not(.dr-hidden) {
+    max-width: 1180px !important;
+    margin-inline: auto !important;
+  }
+  #dr-space #dr-shipcards.dr-ships {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    max-width: 1100px !important;
+    gap: 12px !important;
+  }
+  #dr-space #dr-shipcards .dr-ship {
+    min-height: 160px !important;
+    height: auto !important;
+  }
+  #dr-space #dr-shipcards .dr-ship img {
+    height: 136px !important;
+  }
+}
