@@ -38,6 +38,5 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add index.html css/legacy.css js/legacy.js
             git commit -m "Refactor: extract legacy CSS and JavaScript"
-            git pull --rebase origin refactor/modularization
-            git push origin HEAD:refactor/modularization
+            git push --force-with-lease origin HEAD:refactor/modularization
           fi
