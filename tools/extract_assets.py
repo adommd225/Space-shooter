@@ -6,13 +6,10 @@ import hashlib
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-JS = ROOT / "js" / "legacy.js"
 ASSETS = ROOT / "assets"
 ASSETS.mkdir(exist_ok=True)
-
 pattern = re.compile(r"data:(image/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=\\r\\n]+)", re.I)
 mime_ext = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif"}
-source = JS.read_text(encoding="utf-8")
 created = {}
 
 def replace(match):
@@ -28,6 +25,14 @@ def replace(match):
     created[name] = len(raw)
     return "assets/" + name
 
-updated, count = pattern.subn(replace, source)
-JS.write_text(updated, encoding="utf-8")
-print(f"Extracted {count} embedded images ({len(created)} unique files, {sum(created.values())} bytes).")
+total = 0
+for relative in ("index.html", "css/legacy.css", "js/legacy.js"):
+    path = ROOT / relative
+    if not path.exists():
+        continue
+    source = path.read_text(encoding="utf-8")
+    updated, count = pattern.subn(replace, source)
+    if count:
+        path.write_text(updated, encoding="utf-8")
+    total += count
+print(f"Extracted {total} embedded images ({len(created)} unique files, {sum(created.values())} bytes).")
