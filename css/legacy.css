@@ -599,3 +599,87 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030714;col
   padding:12px 26px!important;
   font-size:15px!important;
 }
+
+
+/* v92: desktop presentation — preserve the native 480x900 game viewport */
+@media (min-width: 900px) and (orientation: landscape) {
+  #dr-space .dr-shell {
+    width: min(100vw, 1600px) !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    padding: 10px 18px 8px !important;
+    gap: 8px !important;
+    overflow: hidden !important;
+  }
+  #dr-space .dr-head {
+    display: flex !important;
+    flex: 0 0 28px !important;
+    min-height: 28px !important;
+    font-size: 17px !important;
+    letter-spacing: 2px !important;
+  }
+  #dr-space #dr-game {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 1200px !important;
+    margin: 0 auto !important;
+  }
+  #dr-space #dr-game .dr-hud {
+    flex: 0 0 auto !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-rows: 1fr !important;
+    gap: 10px !important;
+    padding: 8px 12px !important;
+    font-size: 14px !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+  }
+  #dr-space #dr-game .dr-hud > span {
+    min-width: 0 !important;
+    padding: 7px 10px !important;
+    font-size: 13px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #dr-space #dr-game .dr-gamewrap {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    background:
+      radial-gradient(ellipse at center, rgba(20,65,105,.18), transparent 68%),
+      #030714 !important;
+    border: 1px solid rgba(65,145,190,.35) !important;
+    border-radius: 12px !important;
+  }
+  #dr-space #dr-game canvas {
+    display: block !important;
+    height: min(100%, 78vh) !important;
+    width: auto !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    aspect-ratio: 480 / 900 !important;
+    object-fit: contain !important;
+    flex: 0 0 auto !important;
+    border: 1px solid #284b72 !important;
+    border-radius: 8px !important;
+    image-rendering: auto !important;
+  }
+  #dr-space #dr-game .dr-hint {
+    display: block !important;
+    flex: 0 0 auto !important;
+    padding: 5px 8px !important;
+    font-size: 12px !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+  }
+}
