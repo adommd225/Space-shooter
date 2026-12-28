@@ -23,3 +23,5 @@ source = script_re.sub("", source)
 source = source.replace("</body>", '<script src="js/legacy.js"></script>\n</body>', 1)
 html.write_text(source, encoding="utf-8")
 print("Extracted 18 style blocks and 3 script blocks.")
+
+# Trigger workflow after registering it on the default branch.
