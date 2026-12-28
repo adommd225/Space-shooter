@@ -353,7 +353,8 @@ function update(dt){
  }}powers=powers.filter(p=>!p.dead&&p.y<H+30);
  for(const e of enemies){if(Math.hypot(e.x-ship.x,e.y-ship.y)<e.r+ship.r){e.dead=true;damage(20);}}for(const e of enemies)if(e.y>=H+40&&e.baseStructure)e.baseStructure.hasTurret=false;enemies=enemies.filter(e=>!e.dead&&e.y<H+40);
  if(boss){boss.t+=worldSlow;if(boss.empSlow>0)boss.empSlow--;if(boss.enter){boss.y+=1.8*worldSlow*1.56;if(boss.y>115)boss.enter=false;}else{boss.x+=Math.sin(boss.t*.018)*(boss.empSlow>0?.6:2.1)*worldSlow*2.028;if(boss.empSlow<=0)boss.shot-=worldSlow;if(boss.shot<=0){if(boss.spaceSponge){const aim=Math.atan2(ship.y-boss.y,ship.x-boss.x),speed=4.8;for(const spread of [-.24,0,.24])enemyShots.push({x:boss.x,y:boss.y+boss.r*.35,vx:Math.cos(aim+spread)*speed,vy:Math.sin(aim+spread)*speed,r:13,burger:true});boss.shot=38;}else{for(let k=-1;k<=1;k++)enemyShots.push({x:boss.x,y:boss.y+boss.r*.55,vx:k*1.5,vy:3.3+wave*.04,r:6,projectileType:boss.arrakis?6:null});boss.shot=46/1.3;}}}}
- if(kills>=12+wave*3&&!boss){if(wave===1||wave%5===0)spawnBoss();else{const completed=wave;wave++;kills=0;if(selectedPilot===2)ship.novaGuard=true;bannerClear();updateHud();if(gameWorld==='space'&&completed%3===0){enterHangar();return;}}}
+ const waveKillTarget=wave===1?8:12+wave*3;
+ if(kills>=waveKillTarget&&!boss){if(wave===1||wave%5===0)spawnBoss();else{const completed=wave;wave++;kills=0;if(selectedPilot===2)ship.novaGuard=true;bannerClear();updateHud();if(gameWorld==='space'&&completed%3===0){enterHangar();return;}}}
  for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vx*=.98;p.vy*=.98;p.life-=.025;}particles=particles.filter(p=>p.life>0);
  if(frame%12===0)updateHud();
 }
