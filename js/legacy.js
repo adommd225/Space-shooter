@@ -589,7 +589,7 @@ function drawEnemy(e){
  ctx.save();ctx.translate(e.x,e.y);ctx.rotate(Math.sin(frame*.08+e.t)*.10);
  const flash=e.hitUntil&&frame<e.hitUntil;
  if(flash){ctx.globalAlpha=.48;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,e.r+7,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
- if(im.complete&&im.naturalWidth){const factor=e.volcanic?1.65:1.25;ctx.drawImage(im,-e.r*1.35*factor,-e.r*1.25*factor,e.r*2.7*factor,e.r*2.5*factor);}
+ if(im.complete&&im.naturalWidth){const factor=e.volcanic?1.65:1.25;if(e.volcanic){const sourceH=Math.min(im.naturalHeight,390);ctx.drawImage(im,0,0,im.naturalWidth,sourceH,-e.r*1.35*factor,-e.r*1.25*factor,e.r*2.7*factor,e.r*2.5*factor*(sourceH/im.naturalHeight));}else ctx.drawImage(im,-e.r*1.35*factor,-e.r*1.25*factor,e.r*2.7*factor,e.r*2.5*factor);}
  else {ctx.fillStyle='#a76cff';ctx.beginPath();ctx.arc(0,0,e.r,0,Math.PI*2);ctx.fill();}
  // Compact HP bars for medium and strong aliens; original sprites remain unchanged.
  if(e.max>2){const bw=e.r*2.25,bh=4,by=-e.r*1.55;ctx.fillStyle='rgba(3,10,24,.88)';ctx.fillRect(-bw/2,by,bw,bh);ctx.fillStyle=e.tier==='strong'?'#ff557b':'#ffc45c';ctx.fillRect(-bw/2,by,bw*Math.max(0,e.hp/e.max),bh);ctx.strokeStyle='rgba(210,235,255,.55)';ctx.lineWidth=1;ctx.strokeRect(-bw/2,by,bw,bh);}
@@ -752,7 +752,8 @@ function draw(){
   ctx.fillStyle='#160906';ctx.fillRect(0,0,W,H);
   if(volcanicBg.complete&&volcanicBg.naturalWidth){
    const tileW=W,tileH=volcanicBg.height*(W/volcanicBg.width),offset=volcanicScrollY%tileH;
-   for(let y=-offset;y<H;y+=tileH)ctx.drawImage(volcanicBg,0,y,tileW,tileH);
+   // Forward flight: terrain moves down toward the player, then loops seamlessly.
+   for(let y=offset-tileH;y<H;y+=tileH)ctx.drawImage(volcanicBg,0,y,tileW,tileH);
   }else{ctx.fillStyle='#42130b';ctx.fillRect(0,0,W,H);}
  }else{ctx.fillStyle='#040817';ctx.fillRect(0,0,W,H);
  if(spaceBackground.complete&&spaceBackground.naturalWidth){
