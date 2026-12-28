@@ -860,7 +860,7 @@ function loop(t){
  raf=requestAnimationFrame(loop);
 }
 function show(){root.style.display='block';document.getElementById('dr-world-select').style.display='block';document.getElementById('dr-pilot-select').hidden=true;document.getElementById('dr-pilot-select').classList.add('dr-hidden');document.getElementById('dr-select').hidden=true;document.getElementById('dr-select').classList.add('dr-hidden');document.getElementById('dr-game').classList.add('dr-hidden');document.getElementById('dr-pause').classList.add('dr-hidden');document.getElementById('dr-over').classList.add('dr-hidden');setAudioButtonVisible(false);mode='world';}
-document.querySelectorAll('#dr-world-select [data-world]').forEach(btn=>btn.addEventListener('click',()=>{gameWorld=btn.dataset.world;document.getElementById('dr-world-select').style.display='none';document.getElementById('dr-pilot-select').hidden=false;document.getElementById('dr-pilot-select').classList.remove('dr-hidden');setAudioButtonVisible(true);mode='select';}));
+document.querySelectorAll('#dr-world-select [data-world]').forEach(btn=>btn.addEventListener('click',()=>{gameWorld=btn.dataset.world;if(gameWorld==='volcanic')loadVolcanicPack();document.getElementById('dr-world-select').style.display='none';document.getElementById('dr-pilot-select').hidden=false;document.getElementById('dr-pilot-select').classList.remove('dr-hidden');setAudioButtonVisible(true);mode='select';}));
 document.getElementById('dr-audio-toggle').addEventListener('click',()=>{initGameAudio();setGameAudioEnabled(!drAudioEnabled);});
 window.drLaunchSpace=show;
 })();
